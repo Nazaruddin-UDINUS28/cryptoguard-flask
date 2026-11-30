@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoGuard — Pengamanan File Video & Dokumen</title>
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Overlay Loading untuk File Video Besar -->
+    <div id="loadingOverlay" class="loading-overlay d-none">
+        <div class="loading-box text-center">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <h5 id="loadingText" class="mb-1 fw-semibold">Memproses file...</h5>
+            <p class="text-muted small mb-0">Mohon tunggu, sistem sedang memproses kriptografi bertahap (chunking 64 KB).</p>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                <i class="bi bi-shield-lock-fill text-primary fs-4"></i>
+                <div>
+                    <span>CryptoGuard</span>
+                    <small class="d-block fw-normal text-secondary" style="font-size: 0.72rem;">
+                        AES-256-GCM &amp; ChaCha20-Poly1305 • Video &amp; Dokumen
+                    </small>
+                </div>
+            </a>
+            <button id="btnClearData" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash3 me-1"></i> Bersihkan File &amp; Riwayat
+            </button>
+        </div>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="container my-4">
+        <div id="globalAlert"></div>
+
+        <!-- Tab Navigasi -->
+        <ul class="nav nav-pills nav-fill bg-white p-2 rounded-3 shadow-sm mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-semibold" id="tab-encrypt" data-bs-toggle="pill" data-bs-target="#pane-encrypt" type="button" role="tab">
+                    <i class="bi bi-lock-fill me-1"></i> Enkripsi File
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-semibold" id="tab-decrypt" data-bs-toggle="pill" data-bs-target="#pane-decrypt" type="button" role="tab">
+                    <i class="bi bi-unlock-fill me-1"></i> Dekripsi File
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-semibold" id="tab-benchmark" data-bs-toggle="pill" data-bs-target="#pane-benchmark" type="button" role="tab">
+                    <i class="bi bi-bar-chart-line-fill me-1"></i> Komparasi (Benchmark)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- ==================== TAB 1: ENKRIPSI ==================== -->
+            <div class="tab-pane fade show active" id="pane-encrypt" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-lock text-primary me-2"></i>Form Enkripsi</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="encryptAlert"></div>
+                                <form id="encryptForm">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Pilih File (Video / Dokumen)</label>
+                                        <input type="file" class="form-control" name="file" id="encFile"
+                                               accept=".mp4,.mkv,.avi,.mov,.webm,.pdf,.docx,.doc,.txt,.xlsx,.pptx" required>
+                                        <div class="form-text">
+                                            Video: <code>.mp4, .mkv, .avi, .mov, .webm</code> | Dokumen: <code>.pdf, .docx, .txt, .xlsx, .pptx</code> (Maks. 512 MB)
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Algoritma Kriptografi</label>
+                                        <select class="form-select" name="algorithm" id="encAlgorithm">
+                                            <option value="AES-256-GCM">AES-256-GCM (Block Cipher - AEAD)</option>
+                                            <option value="ChaCha20-Poly1305">ChaCha20-Poly1305 (Stream Cipher - AEAD)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">Password / Kunci Rahasia</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" name="password" id="encPassword"
+                                                   placeholder="Masukkan password enkripsi..." required>
+                                            <button class="btn btn-outline-secondary toggle-password" type="button" data-target="encPassword">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">Otomatis diturunkan ke kunci 256-bit via PBKDF2-HMAC-SHA256.</div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                        <i class="bi bi-shield-fill-check me-1"></i> Proses Enkripsi Sekarang
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 fw-bold"><i class="bi bi-clipboard-data text-primary me-2"></i>Hasil &amp; Metrik Enkripsi</h5>
+                                <span id="encCategoryBadge" class="badge bg-secondary d-none">-</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="encryptEmpty" class="text-center text-muted py-5">
+                                    <i class="bi bi-lock display-4 d-block mb-2 opacity-25"></i>
+                                    <p class="mb-0">Unggah file dan jalankan enkripsi untuk melihat hasil serta metrik keamanannya.</p>
+                                </div>
+
+                                <div id="encryptResult" class="d-none">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Algoritma</small>
+                                                <strong id="encResAlgo" class="text-primary">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Ukuran File</small>
+                                                <strong id="encResSize">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Waktu Enkripsi</small>
+                                                <strong id="encResTime">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Throughput</small>
+                                                <strong id="encResThroughput">-</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Shannon Entropy (Sebelum &rarr; Sesudah)</small>
+                                                <strong id="encResEntropy">-</strong>
+                                                <small class="d-block text-success mt-1">Ideal terenkripsi mendekati 8.0 bit/byte</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Waktu Derivasi Kunci (PBKDF2)</small>
+                                                <strong id="encResKdf">-</strong>
+                                                <small class="d-block text-muted mt-1">Dipisahkan dari waktu enkripsi murni</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <small class="text-muted fw-semibold d-block mb-1">SHA-256 Hash File Asli:</small>
+                                        <div id="encResHashOrig" class="hash-box">-</div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <small class="text-muted fw-semibold d-block mb-1">SHA-256 Hash File Terenkripsi (.enc):</small>
+                                        <div id="encResHashEnc" class="hash-box">-</div>
+                                    </div>
+
+                                    <a id="encDownloadBtn" href="#" class="btn btn-success w-100 py-2 fw-semibold">
+                                        <i class="bi bi-download me-1"></i> Unduh File Terenkripsi (<span id="encOutName"></span>)
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: DEKRIPSI ==================== -->
+            <div class="tab-pane fade" id="pane-decrypt" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3">
+                                <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-check text-success me-2"></i>Form Dekripsi</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="decryptAlert"></div>
+                                <form id="decryptForm">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Pilih File Terenkripsi (<code>.enc</code>)</label>
+                                        <input type="file" class="form-control" name="file" id="decFile" accept=".enc" required>
+                                        <div class="form-text">Gunakan file hasil enkripsi berekstensi <code>.enc</code> dari aplikasi ini.</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Mode Algoritma</label>
+                                        <select class="form-select" name="algorithm" id="decAlgorithm">
+                                            <option value="AUTO">Deteksi Otomatis dari Header File</option>
+                                            <option value="AES-256-GCM">Validasi Harus AES-256-GCM</option>
+                                            <option value="ChaCha20-Poly1305">Validasi Harus ChaCha20-Poly1305</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">Password Dekripsi</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" name="password" id="decPassword"
+                                                   placeholder="Masukkan password yang sama saat enkripsi..." required>
+                                            <button class="btn btn-outline-secondary toggle-password" type="button" data-target="decPassword">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-text">Jika password salah, segel autentikasi (AEAD Tag) otomatis menolak dekripsi.</div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+                                        <i class="bi bi-unlock-fill me-1"></i> Proses Dekripsi &amp; Verifikasi
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 fw-bold"><i class="bi bi-check2-circle text-success me-2"></i>Hasil Dekripsi &amp; Preview</h5>
+                                <span id="decCategoryBadge" class="badge bg-secondary d-none">-</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="decryptEmpty" class="text-center text-muted py-5">
+                                    <i class="bi bi-unlock display-4 d-block mb-2 opacity-25"></i>
+                                    <p class="mb-0">Unggah file <code>.enc</code> dan masukkan password untuk mengembalikan file asli.</p>
+                                </div>
+
+                                <div id="decryptResult" class="d-none">
+                                    <div class="alert alert-success py-2 d-flex align-items-center gap-2 mb-3">
+                                        <i class="bi bi-patch-check-fill fs-5"></i>
+                                        <span><strong>Autentikasi Berhasil!</strong> Password cocok dan keutuhan file terverifikasi tanpa kerusakan.</span>
+                                    </div>
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Algoritma</small>
+                                                <strong id="decResAlgo" class="text-success">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Ukuran File</small>
+                                                <strong id="decResSize">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Waktu Dekripsi</small>
+                                                <strong id="decResTime">-</strong>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="metric-box">
+                                                <small class="text-muted d-block">Throughput</small>
+                                                <strong id="decResThroughput">-</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <small class="text-muted fw-semibold d-block mb-1">SHA-256 Hash File Hasil Dekripsi (Bandingkan dengan Hash Asli):</small>
+                                        <div id="decResHash" class="hash-box">-</div>
+                                    </div>
+
+                                    <!-- Pemutar Video Langsung untuk Bukti Demo (.mp4 / .webm) -->
+                                    <div id="videoPreviewWrapper" class="mb-3 d-none">
+                                        <small class="text-muted fw-semibold d-block mb-1">
+                                            <i class="bi bi-play-circle-fill text-primary me-1"></i>Preview Video Hasil Dekripsi:
+                                        </small>
+                                        <video id="videoPreview" class="w-100 rounded-3 border bg-black" style="max-height: 280px;" controls></video>
+                                    </div>
+
+                                    <a id="decDownloadBtn" href="#" class="btn btn-primary w-100 py-2 fw-semibold">
+                                        <i class="bi bi-download me-1"></i> Unduh File Asli (<span id="decOutName"></span>)
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: KOMPARASI / BENCHMARK ==================== -->
+            <div class="tab-pane fade" id="pane-benchmark" role="tabpanel">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="bi bi-speedometer2 text-primary me-2"></i>Uji Komparasi Otomatis (AES-256-GCM vs ChaCha20-Poly1305)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="benchmarkAlert"></div>
+                        <form id="benchmarkForm" class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Pilih File Uji (Video / Dokumen)</label>
+                                <input type="file" class="form-control" name="file" id="benchFile"
+                                       accept=".mp4,.mkv,.avi,.mov,.webm,.pdf,.docx,.doc,.txt,.xlsx,.pptx" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Password Pengujian</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" name="password" id="benchPassword"
+                                           value="Kriptografi2026!" required>
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="benchPassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                    <i class="bi bi-play-fill me-1"></i> Jalankan Komparasi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Hasil Komparasi Terbaru -->
+                <div id="benchmarkResult" class="d-none">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <h5 class="mb-0 fw-bold">Hasil Pengujian Terbaru</h5>
+                                <small id="benchFileInfo" class="text-muted">-</small>
+                            </div>
+                            <span id="benchIntegrityBadge" class="badge bg-success fs-6">-</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-4">
+                                <!-- Kartu AES -->
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border border-primary bg-primary bg-opacity-10 h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold text-primary mb-0">AES-256-GCM</h6>
+                                            <span id="aesBadge" class="badge bg-primary d-none">Lebih Cepat</span>
+                                        </div>
+                                        <ul class="list-unstyled mb-0 small">
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Waktu Enkripsi</span><strong id="benchAesEncTime">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Waktu Dekripsi</span><strong id="benchAesDecTime">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Throughput Enkripsi</span><strong id="benchAesEncSpeed">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Throughput Dekripsi</span><strong id="benchAesDecSpeed">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1">
+                                                <span>Entropi (Sebelum &rarr; Sesudah)</span><strong id="benchAesEntropy">-</strong>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Kartu ChaCha20 -->
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border border-success bg-success bg-opacity-10 h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold text-success mb-0">ChaCha20-Poly1305</h6>
+                                            <span id="chachaBadge" class="badge bg-success d-none">Lebih Cepat</span>
+                                        </div>
+                                        <ul class="list-unstyled mb-0 small">
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Waktu Enkripsi</span><strong id="benchChaEncTime">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Waktu Dekripsi</span><strong id="benchChaDecTime">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Throughput Enkripsi</span><strong id="benchChaEncSpeed">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1 border-bottom">
+                                                <span>Throughput Dekripsi</span><strong id="benchChaDecSpeed">-</strong>
+                                            </li>
+                                            <li class="d-flex justify-content-between py-1">
+                                                <span>Entropi (Sebelum &rarr; Sesudah)</span><strong id="benchChaEntropy">-</strong>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grafik Perbandingan -->
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-white">
+                                        <h6 class="text-center fw-semibold mb-3">Perbandingan Waktu Proses (Detik — Makin Kecil Makin Cepat)</h6>
+                                        <canvas id="timeChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-white">
+                                        <h6 class="text-center fw-semibold mb-3">Perbandingan Throughput (MB/detik — Makin Besar Makin Cepat)</h6>
+                                        <canvas id="throughputChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat Pengujian untuk Laporan Bab 4 -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-table text-primary me-2"></i>Riwayat Pengujian (Bahan Bab 4)</h5>
+                        <a href="/api/export-csv" class="btn btn-outline-success btn-sm fw-semibold">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Ekspor ke CSV
+                        </a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama File</th>
+                                        <th>Kategori</th>
+                                        <th>Ukuran</th>
+                                        <th>AES Enkripsi</th>
+                                        <th>AES Dekripsi</th>
+                                        <th>ChaCha Enkripsi</th>
+                                        <th>ChaCha Dekripsi</th>
+                                        <th>Entropi Akhir</th>
+                                        <th>Integritas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted py-4">
+                                            Belum ada riwayat komparasi. Jalankan pengujian di atas untuk mulai merekam data.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS & Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

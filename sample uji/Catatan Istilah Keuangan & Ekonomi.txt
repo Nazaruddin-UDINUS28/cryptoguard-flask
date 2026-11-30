@@ -1,0 +1,183 @@
+# Catatan Istilah Keuangan & Ekonomi — Cheat-sheet
+
+
+1. **Money supply (M0, M1, M2)**
+
+* M0: uang fisik + cadangan bank.
+* M1: M0 + deposit giro.
+* M2: M1 + tabungan & deposito jangka pendek.
+* Catatan: ukuran likuiditas ekonomi; perubahan M2 sering dikaitkan dengan aliran modal.
+
+2. **Interest rate (Suku bunga)**
+
+* Biaya meminjam uang atau imbal hasil simpanan.
+* Penting untuk biaya modal dan alokasi aset; suku bunga tinggi cenderung menekan aset berisiko.
+
+3. **Inflation (Inflasi) & CPI**
+
+* Inflasi: kenaikan umum harga barang/jasa.
+* CPI: indeks harga konsumen sebagai ukuran inflasi.
+* Penting untuk daya beli dan kebijakan moneter.
+
+4. **GDP (Gross Domestic Product)**
+
+* Total nilai barang/jasa diproduksi dalam negeri selama periode.
+* Indikator kesehatan ekonomi.
+
+5. **Volatility (Volatilitas)**
+
+* Ukuran besaran fluktuasi harga (sering sebagai std dev return).
+* Volatilitas tinggi = risiko & peluang besar.
+
+6. **Liquidity (Likuiditas)**
+
+* Kemudahan membeli/menjual aset tanpa mempengaruhi harga besar.
+* Pasar likuid = spread kecil & slippage rendah.
+
+7. **Bid-ask spread**
+
+* Selisih harga beli (bid) dan jual (ask).
+* Menunjukkan biaya implisit transaksi & likuiditas.
+
+8. **Market depth (Kedalaman pasar)**
+
+* Volume tersedia pada berbagai level harga di order book.
+* Semakin dalam = mampu menampung order besar tanpa menggerakkan harga.
+
+9. **Margin**
+
+* Uang jaminan untuk membuka posisi ber-leverage.
+* Menentukan ukuran posisi relatif terhadap modal.
+
+10. **Leverage (Leverage)**
+
+* Memperbesar eksposur dengan pinjaman (mis. 5×).
+* Memperbesar untung & rugi.
+
+11. **Margin call**
+
+* Permintaan tambahan margin bila ekuitas turun di bawah batas.
+* Jika tidak dipenuhi → posisi dapat dilikuidasi.
+
+12. **Long vs Short**
+
+* Long: beli berharap harga naik.
+* Short: jual berharap harga turun (pinjam & jual sekarang).
+
+13. **Short selling**
+
+* Menjual aset pinjaman untuk dibeli kembali lebih murah.
+* Risiko rugi tak terbatas bila harga naik.
+
+14. **Derivatives (Futures, Options, Swaps)**
+
+* Kontrak nilai bergantung pada aset dasar untuk hedging/spekulasi.
+
+15. **Perpetual futures & Funding rate**
+
+* Perpetual: futures tanpa expiry; funding rate menjaga harga mendekati spot.
+* Funding positif: longs bayar shorts; funding negatif sebaliknya.
+
+16. **Open interest**
+
+* Jumlah kontrak derivatif terbuka.
+* Indikator partisipasi & potensi likuidasi.
+
+17. **Order types: Market / Limit / Stop**
+
+* Market: eksekusi segera.
+* Limit: eksekusi pada harga tertentu atau lebih baik.
+* Stop: trigger jadi market/limit saat harga tercapai.
+
+18. **Slippage**
+
+* Perbedaan harga yang diharapkan vs eksekusi aktual.
+* Disebabkan volatilitas & likuiditas rendah.
+
+19. **Order book & Order flow**
+
+* Order book: daftar bid/ask pada bursa.
+* Order flow: arus order yang masuk (indikator tekanan harga jangka pendek).
+
+20. **Market maker**
+
+* Pelaku yang menyediakan likuiditas dengan posting bid & ask kontinu.
+
+21. **Market capitalization**
+
+* Harga × jumlah koin beredar (untuk kripto).
+* Ukuran relatif proyek; bukan ukuran likuiditas.
+
+22. **Circulating supply vs Total supply**
+
+* Circulating: jumlah koin saat ini beredar.
+* Total: jumlah maksimal atau yang pernah dibuat.
+
+23. **Hash rate & Difficulty (PoW)**
+
+* Hash rate: daya komputasi jaringan.
+* Difficulty: penyesuaian untuk menjaga waktu blok target.
+
+24. **Halving**
+
+* Pengurangan reward blok setengah (BTC setiap ~210.000 blok).
+* Mengurangi suplai baru → sering jadi katalis harga jangka menengah.
+
+25. **Custody: Custodial vs Non-custodial**
+
+* Custodial: pihak ketiga pegang kunci privat.
+* Non-custodial: kamu pegang kunci privat sendiri.
+
+26. **Stablecoin**
+
+* Kripto dipatok ke aset (sering USD) seperti USDT/USDC.
+* Menyediakan likuiditas USD di ekosistem kripto.
+
+27. **ETF (Exchange-Traded Fund)**
+
+* Produk bursa yang mereplikasi aset/indeks; spot BTC ETF menyimpan BTC fisik.
+* Memudahkan aliran institusional ke BTC.
+
+28. **Spot vs Futures price**
+
+* Spot: harga untuk pengiriman segera.
+* Futures: kontrak untuk harga di masa depan; basis = futures − spot.
+
+29. **APR vs APY / Compounding**
+
+* APR: bunga tahunan tanpa compounding.
+* APY: memperhitungkan compounding.
+
+30. **CAGR (Compound Annual Growth Rate)**
+
+* Tingkat pertumbuhan tahunan majemuk rata-rata.
+* Rumus: (End/Start)^(1/n) − 1.
+
+31. **Drawdown & Max Drawdown**
+
+* Drawdown: penurunan dari puncak ke lembah.
+* Max drawdown: penurunan terbesar tercatat.
+
+32. **Sharpe ratio**
+
+* (Return − risk-free rate) ÷ volatilitas.
+* Ukuran return disesuaikan risiko.
+
+33. **Correlation & Beta**
+
+* Correlation: seberapa dua aset bergerak bersama (−1..+1).
+* Beta: sensitivitas aset terhadap pasar (beta 1.5 → 1% pasar = 1.5% aset).
+
+34. **Funding liquidity vs Market liquidity**
+
+* Market liquidity: kemampuan menjual tanpa menggerakkan harga.
+* Funding liquidity: kemampuan mendapat pembiayaan (pinjaman/margin).
+
+35. **Counterparty risk & Settlement risk**
+
+* Counterparty: risiko pihak lawan gagal penuhi kewajiban.
+* Settlement: risiko saat penyelesaian transaksi.
+
+---
+
+Kalau mau, saya bisa juga: buat file .docx atau PDF dari catatan ini, atau ringkas lagi ke versi 1 halaman. Mau disiapkan file download-nya?

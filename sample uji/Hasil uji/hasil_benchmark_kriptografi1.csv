@@ -1,0 +1,2 @@
+No,Waktu Uji,Nama File,Kategori,Ekstensi,Ukuran (MB),AES Enkripsi (detik),AES Dekripsi (detik),AES Throughput Enkripsi (MB/s),AES Entropi Sesudah,ChaCha20 Enkripsi (detik),ChaCha20 Dekripsi (detik),ChaCha20 Throughput Enkripsi (MB/s),ChaCha20 Entropi Sesudah,Entropi Sebelum,Integritas Hash
+1,28-11-26 10:52,3_Eko_Hari_Kriptografi_Polygram_Cipher_PlayFair_Cipher.pdf,Dokumen,.pdf,1.0772,0.003806,0.002904,283.04,7.999829,0.010109,0.008629,106.56,7.999853,7.769906,VALID 100%

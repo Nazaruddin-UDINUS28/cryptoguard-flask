@@ -1,0 +1,4 @@
+No,Waktu Uji,Nama File,Kategori,Ekstensi,Ukuran (MB),AES Enkripsi (detik),AES Dekripsi (detik),AES Throughput Enkripsi (MB/s),AES Entropi Sesudah,ChaCha20 Enkripsi (detik),ChaCha20 Dekripsi (detik),ChaCha20 Throughput Enkripsi (MB/s),ChaCha20 Entropi Sesudah,Entropi Sebelum,Integritas Hash
+1,28-11-26 11:01,Penugasan_Projek_atau_Tugas_Tambahan.pptx,Dokumen,.pptx,0.2738,0.008173,0.004231,33.5,7.999351,0.005586,0.003306,49.01,7.999421,7.822262,VALID 100%
+2,28-11-26 11:05,Sample_1.mp4,Video,.mp4,14.3678,0.037251,0.037437,385.71,7.99999,0.067945,0.046099,211.46,7.999987,7.99632,VALID 100%
+3,28-11-26 11:07,Sample_2.mp4,Video,.mp4,50.813,0.128199,0.10699,396.36,7.999997,0.214591,0.190202,236.79,7.999996,7.999592,VALID 100%
